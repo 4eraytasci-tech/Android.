@@ -35,6 +35,17 @@ jobs:
             WORKDIR=$(dirname "$(find project_src -maxdepth 3 -name 'build.gradle.kts' | head -n 1)")
           fi
           echo "Çalışma klasörü: $WORKDIR"
+
+          if [ ! -f "$WORKDIR/debug.keystore" ]; then
+            keytool -genkeypair -v \
+              -keystore "$WORKDIR/debug.keystore" \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+
           gradle -p "$WORKDIR" assembleDebug
 
       - name: APK'yı yükle
